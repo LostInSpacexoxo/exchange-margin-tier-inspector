@@ -8,7 +8,7 @@ export function selectTier(tiers: readonly Tier[], notional: string) {
       (t) =>
         n.gte(t.notionalFloor) &&
         (t.notionalCap === null ||
-          (t.exchange === 'hyperliquid' || t.exchange === 'kraken'
+          (t.exchange === 'hyperliquid' || (t.exchange === 'kraken' && t !== tiers.at(-1))
             ? n.lt(t.notionalCap)
             : n.lte(t.notionalCap))),
     ) ?? null
@@ -42,6 +42,8 @@ export function validatePosition(p: Position) {
 
 export function inspect(market: Market, position: Position) {
   const { entry, leverage, notional } = validatePosition(position)
+  if (market.scheduleLeverage && !leverage.eq(market.scheduleLeverage))
+    throw new Error('Fetch this schedule at the requested leverage')
   const { tiers, ...info } = market
   const tier = selectTier(tiers, notional.toFixed())
   const initial = notional.div(leverage)
@@ -90,7 +92,12 @@ export function compare(market: Market, position?: Position) {
   const reference =
     position ??
     (market.markPrice
-      ? ({ side: 'long', entry: market.markPrice, leverage: '5', notional: '1000' } as const)
+      ? ({
+          side: 'long',
+          entry: market.markPrice,
+          leverage: market.scheduleLeverage ?? '5',
+          notional: '1000',
+        } as const)
       : null)
   const result = reference ? inspect(market, reference) : null
   return {

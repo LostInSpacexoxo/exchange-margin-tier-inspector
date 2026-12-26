@@ -36,6 +36,8 @@ export interface Market {
   markPrice: string | null
   maxLeverage: string | null
   contractSize: string | null
+  tickSize: string | null
+  scheduleLeverage: string | null
   status: 'available' | 'unavailable' | 'error'
   note: string | null
   tiers: Tier[]

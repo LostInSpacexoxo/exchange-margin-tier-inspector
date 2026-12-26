@@ -25,20 +25,29 @@ export interface Band {
 
 export function schedule(m: Market, bands: Band[]) {
   if (!bands.length) throw new Error('Empty public schedule')
-  const key = bands[0]?.floor === undefined ? 'cap' : 'floor'
-  bands.sort((a, b) => new D(required(a[key])).cmp(required(b[key])))
+  const lowerBounds = m.exchange === 'hyperliquid' || m.exchange === 'kraken'
+  const key = lowerBounds ? 'floor' : 'cap'
+  for (const band of bands) {
+    if (lowerBounds) required(band.floor)
+    else if (m.exchange !== 'htx' || band.cap !== null) required(band.cap)
+  }
+  bands.sort((a, b) => {
+    if (a[key] == null) return 1
+    if (b[key] == null) return -1
+    return new D(required(a[key])).cmp(required(b[key]))
+  })
   const tiers: Tier[] = []
   for (const [i, b] of bands.entries()) {
     const floor = required(b.floor ?? (i === 0 ? '0' : tiers[i - 1]?.notionalCap))
     const cap = value(b.cap === undefined ? bands[i + 1]?.floor : b.cap)
-    const leverage = required(b.leverage ?? display(new D(1).div(required(b.initial))))
+    const published = required(b.leverage ?? display(new D(1).div(required(b.initial))))
+    const leverage = m.maxLeverage ? D.min(m.maxLeverage, published).toFixed() : published
     const initial = required(b.initial ?? display(new D(1).div(leverage)))
     const maintenance = required(b.maintenance)
+    const previousCap = tiers.at(-1)?.notionalCap
     if (
       (cap !== null && new D(cap).lte(floor)) ||
-      (i > 0 &&
-        (tiers[i - 1]?.notionalCap == null ||
-          new D(floor).lt(required(tiers[i - 1]?.notionalCap)))) ||
+      (i > 0 && (previousCap == null || new D(floor).lt(previousCap))) ||
       new D(leverage).lt(1) ||
       new D(initial).lte(0) ||
       new D(initial).gt(1) ||

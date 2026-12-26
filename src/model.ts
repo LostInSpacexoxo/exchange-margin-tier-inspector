@@ -38,6 +38,8 @@ export interface Market {
   contractSize: string | null
   tickSize: string | null
   scheduleLeverage: string | null
+  contractInitialRate: string | null
+  contractMaintenanceRate: string | null
   status: 'available' | 'unavailable' | 'error'
   note: string | null
   tiers: Tier[]

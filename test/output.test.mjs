@@ -81,3 +81,15 @@ test('invalid input fails before requests', () => {
     )
   }
 })
+
+test('all-venue comparison retains unsupported schedules and marks', () => {
+  const rows = JSON.parse(cli('compare', '--symbol', 'BTC/USDT', '--json'))
+  assert.equal(rows.length, 10)
+  const missing = rows.filter((r) => r.status === 'unavailable')
+  assert.deepEqual(
+    missing.map((r) => r.exchange),
+    ['kucoin', 'coinbase', 'binance'],
+  )
+  assert.ok(missing.every((r) => r.note && r.markPrice === '100' && r.liquidationPrice === null))
+  assert.equal(rows.filter((r) => r.distancePct).length, 7)
+})

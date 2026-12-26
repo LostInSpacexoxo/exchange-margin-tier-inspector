@@ -24,6 +24,9 @@ const labels: Record<string, string> = {
   exchange: 'Exchange',
   instrument: 'Instrument',
   markPrice: 'Mark',
+  contractSize: 'Contract',
+  tickSize: 'Tick',
+  scheduleLeverage: 'Ladder x',
   maxLeverage: 'Max x',
   tier: 'Tier',
   notionalFloor: 'Floor',
@@ -38,10 +41,10 @@ const labels: Record<string, string> = {
   liquidationPrice: 'Liq. est.',
   distancePct: 'Dist. %',
   status: 'Tiers',
-  note: 'Note',
   side: 'Side',
   leverage: 'Lev',
   notional: 'Notional',
+  note: 'Note',
 }
 function compact(cell: Cell | undefined) {
   if (cell == null) return '-'
@@ -63,8 +66,13 @@ export function formatRows(rows: readonly Row[], format: Format = 'table') {
     return [keys, ...rows.map((row) => keys.map((k) => row[k]))]
       .map((line) => line.map(csv).join(','))
       .join('\r\n')
+  const hidden = keys.includes('minMaintenanceRate')
+    ? ['side', 'leverage', 'notional', 'tickSize', 'contractSize', 'scheduleLeverage']
+    : keys.includes('initialMargin')
+      ? ['tickSize', 'contractSize', 'scheduleLeverage']
+      : []
   const columns = Object.keys(labels).filter(
-    (k) => keys.includes(k) && rows.some((r) => r[k] != null),
+    (k) => !hidden.includes(k) && keys.includes(k) && rows.some((r) => r[k] != null),
   )
   const visible = columns.length ? columns : keys
   const lines = [

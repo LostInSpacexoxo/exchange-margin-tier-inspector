@@ -1,4 +1,4 @@
-export * from './math.js'
+export { selectTier, maxNotional, inspect, compare } from './math.js'
 export {
   exchanges,
   type Exchange,

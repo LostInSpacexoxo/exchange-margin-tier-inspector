@@ -1,2 +1,2 @@
-import { mockBitget } from './fixtures.mjs'
-mockBitget()
+import { mockMarkets } from './fixtures.mjs'
+mockMarkets()

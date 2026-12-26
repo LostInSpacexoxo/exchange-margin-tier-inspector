@@ -2,6 +2,7 @@ import { D, display, positive, type Market, type Position, type Tier } from './m
 
 export function selectTier(tiers: readonly Tier[], notional: string) {
   const n = new D(notional)
+  if (!n.isFinite() || n.lte(0)) return null
   // Lower-bound schedules change at the threshold. Other venues publish inclusive caps.
   return (
     tiers.find(
@@ -17,9 +18,11 @@ export function selectTier(tiers: readonly Tier[], notional: string) {
 
 export function maxNotional(tiers: readonly Tier[], leverage: string) {
   if (!tiers.length) return null
+  const requested = positive(leverage, 'leverage')
+  if (requested.lt(1)) throw new Error('leverage must be at least 1')
   let limit = new D(0)
   for (const tier of tiers) {
-    if (new D(leverage).gt(tier.maxLeverage)) continue
+    if (requested.gt(tier.maxLeverage)) continue
     if (tier.notionalCap === null) return null
     limit = D.max(limit, tier.notionalCap)
   }
@@ -55,7 +58,7 @@ export function inspect(market: Market, position: Position) {
   let price = null
   if (tiers.length && !tier) note = 'Position outside published tiers'
   else if (leverage.gt(tier?.maxLeverage ?? market.maxLeverage ?? leverage))
-    note = 'Leverage exceeds published maximum'
+    note = [note, 'Leverage exceeds published maximum'].filter(Boolean).join('. ')
   else if (tier && maintenance) {
     // Solve initial + side * size * (P - entry) = size * P * rate - deduction.
     const sign = position.side === 'long' ? 1 : -1

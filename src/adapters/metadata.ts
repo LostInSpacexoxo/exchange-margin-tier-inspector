@@ -12,6 +12,8 @@ export async function kucoin(m: Market, base: string) {
   m.maxLeverage = value(data.maxLeverage)
   m.contractSize = value(data.multiplier)
   m.tickSize = value(data.tickSize)
+  m.contractInitialRate = value(data.initialMargin)
+  m.contractMaintenanceRate = value(data.maintainMargin)
   unavailable(m, 'Risk levels require authentication')
 }
 

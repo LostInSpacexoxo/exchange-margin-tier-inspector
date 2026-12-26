@@ -96,3 +96,11 @@ test('validates input without floating-point coercion', () => {
     '0.01',
   )
 })
+
+test('lower bounds are inclusive and a finite Kraken position cap is reachable', () => {
+  const levels = market.tiers.map((t) => ({ ...t, exchange: 'kraken' }))
+  assert.equal(selectTier(levels, '1000').tier, 2)
+  assert.equal(selectTier(levels, '5000').tier, 2)
+  assert.equal(selectTier(levels, '5000.01'), null)
+  assert.equal(selectTier(levels, '0'), null)
+})

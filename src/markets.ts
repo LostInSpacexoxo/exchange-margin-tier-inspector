@@ -34,13 +34,14 @@ export async function fetchMarkets(symbol: string, options: MarketOptions = {}):
         contractSize: null,
         tickSize: null,
         scheduleLeverage: null,
+        contractInitialRate: null,
+        contractMaintenanceRate: null,
         status: 'error',
         note: null,
         tiers: [],
       }
       try {
         await adapters[exchange](market, base, leverage.toFixed())
-        if (market.markPrice === '0') market.markPrice = null
       } catch {
         // SDK errors can contain raw request config. Only expose a bounded diagnostic.
         market.status = 'error'
@@ -49,6 +50,7 @@ export async function fetchMarkets(symbol: string, options: MarketOptions = {}):
             ? 'Public tier request or normalization failed'
             : 'Public market data failed or instrument missing'
       }
+      if (market.markPrice === '0') market.markPrice = null
       return market
     }),
   )
